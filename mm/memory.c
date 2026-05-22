@@ -3874,6 +3874,7 @@ vm_fault_t do_swap_page(struct vm_fault *vmf)
 	pte_t pte;
 	vm_fault_t ret = 0;
 	void *shadow = NULL;
+	bool bypass = false;
 
 	if (!pte_unmap_same(vmf))
 		goto out;
@@ -3948,6 +3949,9 @@ vm_fault_t do_swap_page(struct vm_fault *vmf)
 			 */
 			if (swapcache_prepare(entry)) {
 				/* Relax a bit to prevent rapid repeated page faults */
+				trace_android_rvh_do_swap_page_relax(entry, &bypass);
+				if (bypass)
+					goto out;
 				add_wait_queue(&swapcache_wq, &wait);
 				schedule_timeout_uninterruptible(1);
 				remove_wait_queue(&swapcache_wq, &wait);
@@ -4210,6 +4214,7 @@ out:
 		swapcache_clear(si, entry);
 		if (waitqueue_active(&swapcache_wq))
 			wake_up(&swapcache_wq);
+		trace_android_vh_do_swap_page_done(entry);
 	}
 	if (si)
 		put_swap_device(si);
@@ -4228,6 +4233,7 @@ out_release:
 		swapcache_clear(si, entry);
 		if (waitqueue_active(&swapcache_wq))
 			wake_up(&swapcache_wq);
+		trace_android_vh_do_swap_page_done(entry);
 	}
 	if (si)
 		put_swap_device(si);
