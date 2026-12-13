@@ -248,7 +248,11 @@ DEFINE_STATIC_KEY_TRUE(vm_numa_stat_key);
  * (see __rmqueue()).
  *
  */
+#ifdef CONFIG_CMA
 DEFINE_STATIC_KEY_TRUE(restrict_cma_redirect);
+#else
+DEFINE_STATIC_KEY_FALSE(restrict_cma_redirect);
+#endif
 
 static int __init restrict_cma_redirect_setup(char *str)
 {
@@ -6364,6 +6368,7 @@ void si_meminfo(struct sysinfo *val)
 	val->freehigh = nr_free_highpages();
 	val->mem_unit = PAGE_SIZE;
 	trace_android_vh_si_meminfo_adjust(&val->totalram, &val->freeram);
+	trace_android_vh_si_meminfo_adjust_shmem(&val->sharedram);
 }
 
 EXPORT_SYMBOL(si_meminfo);
