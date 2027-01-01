@@ -12,12 +12,12 @@ Custom GKI kernel for **duchamp** (Poco X6 Pro, MT6897), based on Google's Andro
 |---|---|
 | Base | Google ACK `android14-6.1` (6.1.182) |
 | Kernel name | `6.1.182-RUYI-SAAN-V1.5` |
-| Root | [BakaSU](https://github.com/Baka-SU/BakaSU), pinned to `5b76b884` (git submodule in `KernelSU/`) |
-| SUSFS | v2.3.0 kernel patch (`fs/susfs.c`, hooks across `fs/`, `kernel/`, `mm/`, `security/`) |
+| Root | [BakaSU](https://github.com/Baka-SU/BakaSU), pinned to `e2a78aaa` (git submodule in `KernelSU/`) |
+| SUSFS | v2.4.0 kernel patch (`fs/susfs.c`, hooks across `fs/`, `kernel/`, `mm/`, `security/`) |
 | LTO | ThinLTO (`CONFIG_LTO_CLANG_THIN=y`) |
 | Toolchain | AOSP clang `r487747c` |
 
-BakaSU is pinned because newer versions refuse to build with SUSFS ("suspend susfs build"). Move the pin only after BakaSU and SUSFS are compatible again.
+BakaSU and SUSFS are version-matched. Update them together.
 
 ## How it works with your phone
 
