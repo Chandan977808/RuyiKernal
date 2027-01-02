@@ -10,10 +10,17 @@ Custom GKI kernel for **duchamp** (Poco X6 Pro, MT6897), based on Google's Andro
 
 | | |
 |---|---|
-| Base | Google ACK `android14-6.1` (6.1.182) |
-| Kernel name | `6.1.182-RUYI-SAAN-V1.5` |
+| Base | Google ACK `android14-6.1` (6.1.195) |
+| Kernel name | `6.1.195-RUYI-SAAN-V2.0` |
 | Root | [BakaSU](https://github.com/Baka-SU/BakaSU), pinned to `e2a78aaa` (git submodule in `KernelSU/`) |
 | SUSFS | v2.4.0 kernel patch (`fs/susfs.c`, hooks across `fs/`, `kernel/`, `mm/`, `security/`) |
+| TCP | BBRv3, on by default |
+| I/O scheduler | ADIOS 3.3.0, on by default |
+| CPU governor | Reflex 0.4.0, selectable (not the default) |
+| Memory | Multi-Gen LRU, on by default |
+| NTSync | `/dev/ntsync` for Wine-based apps (may need permissions set by root, see below) |
+| Charging | OEM bypass charging (charge pause) interface |
+| Modules | Loads stock modules despite version or symbol CRC mismatches |
 | LTO | ThinLTO (`CONFIG_LTO_CLANG_THIN=y`) |
 | Toolchain | AOSP clang `r487747c` |
 
@@ -38,6 +45,14 @@ Back up your stock boot image first.
 
 If the phone does not boot, restore your stock boot image.
 
+## NTSync
+
+If `/dev/ntsync` shows as root-only, apps cannot open it. Set its permissions after boot:
+
+```sh
+su -c 'chmod 666 /dev/ntsync; chcon u:object_r:gpu_device:s0 /dev/ntsync'
+```
+
 ## Bypass charging
 
 Bypass charging is controlled with [Duchamp Essential](https://github.com/Chandan977808/Duchamp-Essential), which offers Immediate or 20/40/80/90% thresholds and a Quick Settings tile.
@@ -45,7 +60,7 @@ Bypass charging is controlled with [Duchamp Essential](https://github.com/Chanda
 1. Install the Duchamp Essential module ZIP through your root manager, then reboot and enable it. Its README lists KernelSU Next Manager and Magisk; BakaSU Manager is untested.
 2. Open Duchamp Essential, go to Charging Control, and turn on bypass charging.
 
-Duchamp Essential needs the battery power-supply directory to expose the `bypass_charging_supported`, `bypass_charging` and `bypass_charging_active` nodes. This kernel does not add them, so they have to come from your ROM's charger driver. See the [bypass charging notes](https://github.com/Chandan977808/Duchamp-Essential/blob/main/docs/BYPASS_CHARGING.md).
+The kernel provides the `bypass_charging_supported`, `bypass_charging` and `bypass_charging_active` nodes on top of Xiaomi's charging policy, so your ROM's charger drivers must supply the required attributes. It pauses charging under OEM control; it does not electrically isolate the battery. See the [bypass charging notes](https://github.com/Chandan977808/Duchamp-Essential/blob/main/docs/BYPASS_CHARGING.md).
 
 ## Support
 
