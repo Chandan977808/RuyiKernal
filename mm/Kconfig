@@ -1246,45 +1246,6 @@ config LRU_GEN_STATS
 	  This option has a per-memcg and per-node memory overhead.
 # }
 
-config ANON_MIN_RATIO
-	int "Default value for vm.anon_min_ratio"
-	depends on SYSCTL
-	range 0 100
-	default 5
-	help
-	  Default value for vm.anon_min_ratio. Hard protection of anonymous
-	  pages: they won't be reclaimed while their amount is below this
-	  percentage of total RAM on the node.
-
-config WORKINGSET_PROTECTION_ENABLED
-	bool "Enable Working Set Protection (le9uo) by default"
-	depends on SYSCTL
-	default y
-	help
-	  Starts the kernel with vm.workingset_protection=1, so hard/soft
-	  protection of anon and clean file pages (per vm.anon_min_ratio,
-	  vm.clean_min_ratio, vm.clean_low_ratio) is active from the first
-	  reclaim cycle, with no userspace sysctl write required.
-
-config CLEAN_LOW_RATIO
-	int "Default value for vm.clean_low_ratio"
-	depends on SYSCTL
-	range 0 100
-	default 0
-	help
-	  Default value for vm.clean_low_ratio. Best-effort protection of
-	  clean file pages, skipped when the system is close to OOM.
-
-config CLEAN_MIN_RATIO
-	int "Default value for vm.clean_min_ratio"
-	depends on SYSCTL
-	range 0 100
-	default 5
-	help
-	  Default value for vm.clean_min_ratio. Hard protection of clean
-	  file pages: they won't be reclaimed while their amount is below
-	  this percentage of total RAM on the node.
-
 config ARCH_SUPPORTS_PER_VMA_LOCK
        def_bool n
 
