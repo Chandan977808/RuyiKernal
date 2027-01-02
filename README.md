@@ -17,7 +17,7 @@ Custom GKI kernel for **duchamp** (Poco X6 Pro, MT6897), based on Google's Andro
 | TCP | BBRv3, on by default |
 | I/O scheduler | ADIOS 3.3.0, on by default |
 | CPU governor | Reflex 0.4.0, selectable (not the default) |
-| Memory | Multi-Gen LRU, on by default |
+| Memory | Multi-Gen LRU and le9uo working set protection, on by default |
 | NTSync | `/dev/ntsync` for Wine-based apps (may need permissions set by root, see below) |
 | Charging | OEM bypass charging (charge pause) interface |
 | Modules | Loads stock modules despite version or symbol CRC mismatches |
