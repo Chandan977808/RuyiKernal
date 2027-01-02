@@ -899,3 +899,41 @@ struct cpufreq_governor *cpufreq_default_governor(void)
 #endif
 
 cpufreq_governor_init(schedutil_gov);
+
+/*********** Exported helpers for the reflex cpufreq governor (6.1) ***********/
+unsigned long cpufreq_get_capacity_ref_freq(struct cpufreq_policy *policy)
+{
+	if (arch_scale_freq_invariant())
+		return policy->cpuinfo.max_freq;
+	return policy->cur + (policy->cur >> 2);
+}
+EXPORT_SYMBOL_GPL(cpufreq_get_capacity_ref_freq);
+
+void cpufreq_get_effective_util(int cpu, unsigned long boost,
+				unsigned long *out_util,
+				unsigned long *out_bw_min,
+				unsigned long *out_bw_max)
+{
+	struct rq *rq = cpu_rq(cpu);
+	unsigned long scale = arch_scale_cpu_capacity(cpu);
+	unsigned long util, min, max;
+
+	util = effective_cpu_util(cpu, cpu_util_cfs(cpu), FREQUENCY_UTIL, NULL);
+	util = max(util, boost);
+	min = cpu_bw_dl(rq);
+	max = uclamp_rq_util_with(rq, scale, NULL);
+
+	util = map_util_perf(util);
+	if (util > max)
+		util = max;
+	*out_util = max(min, util);
+	*out_bw_min = min;
+	*out_bw_max = max;
+}
+EXPORT_SYMBOL_GPL(cpufreq_get_effective_util);
+
+bool cpufreq_cpu_dl_bw_exceeded(int cpu, unsigned long bw_min)
+{
+	return cpu_bw_dl(cpu_rq(cpu)) > bw_min;
+}
+EXPORT_SYMBOL_GPL(cpufreq_cpu_dl_bw_exceeded);
